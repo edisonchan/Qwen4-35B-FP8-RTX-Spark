@@ -18,6 +18,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $Root = Split-Path -Parent $PSScriptRoot
 if (-not $Version) { $Version = Get-Date -Format 'yyyy.MM.dd' }
+$Version = $Version -replace '^v',''   # the tag is 'v'+Version; keep one source of truth
 $Name = "Qwen4-35B-FP8-Windows-ARM64-$Version"
 $Stage = Join-Path $Root ".build\release-stage\$Name"
 $OutDir = Join-Path $Root 'dist-release'
@@ -87,6 +88,26 @@ foreach ($entry in $entries) {
   Copy-Item -LiteralPath $entry.From -Destination $dest -Force
 }
 Say "staged $($entries.Count) allowlisted files"
+
+# ---- release-link pin: the shipped README must point at THIS release ---------------------------------
+# GitHub release pages follow a fixed pattern (releases/tag/v<version>) and -Version is known right here,
+# so the archive's README.md is made to pin its release-page links to this very build — even when the
+# repo-side README was not re-touched for the new version. A README with no release-page link at all
+# fails closed: the archive would then ship a dead end to anyone sharing the unzipped folder.
+$readme = Join-Path $Stage 'README.md'
+if (-not (Test-Path -LiteralPath $readme)) { Fail 'staged README.md missing' }
+$readmeText = [System.IO.File]::ReadAllText($readme)
+$hits = [regex]::Matches($readmeText, '(releases/tag/v)\d+(?:\.\d+)*')
+if ($hits.Count -eq 0) { Fail 'README.md carries no release-page link (expected .../releases/tag/v<Version>); add one before packaging' }
+$stale = @($hits | Where-Object { $_.Value -ne "releases/tag/v$Version" })
+if ($stale.Count -gt 0) {
+  $readmeText = [regex]::Replace($readmeText, '(releases/tag/v)\d+(?:\.\d+)*', ('${1}' + $Version))
+  $readmeText = [regex]::Replace($readmeText, '\[v\d+(?:\.\d+)*\]', "[v$Version]")
+  [System.IO.File]::WriteAllText($readme, $readmeText)
+  Say "release-link pinned: $($stale.Count) link(s) rewritten to v$Version"
+} else {
+  Say "release-link verified: README.md points at v$Version ($($hits.Count) link(s))"
+}
 
 # ---- GPL guard: fail closed on any ffmpeg-family binary accidentally staged --------------------------
 $block = @(
