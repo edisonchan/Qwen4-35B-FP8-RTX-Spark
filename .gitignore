@@ -18,3 +18,8 @@ TensorFold/.zig-cache/
 TensorFold/.zig-global-cache/
 TensorFold/zig-out/
 TensorFold/.dockerignore.bak
+
+# Windows ARM64 vision dependencies & caches (provisioned at runtime by prepare.ps1; never committed)
+third_party/.vision-cache/
+third_party/optional-libs/
+third_party/vision-smoke/
