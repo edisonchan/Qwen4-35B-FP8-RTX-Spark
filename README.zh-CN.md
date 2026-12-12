@@ -4,7 +4,7 @@
 
 **长话短说 —— 用发布包，无需构建工具链**
 
-1. 下载发布包，解压到 **`Program Files` 之外**的目录（引擎会在自己旁边写 `logs\` 和 `.state\`）。
+1. 下载[`发布包`](https://github.com/edisonchan/Qwen4-35B-FP8-RTX-Spark/releases/tag/v2026.12.12)，解压到 **`Program Files` 之外**的目录（引擎会在自己旁边写 `logs\` 和 `.state\`）。
 2. 双击 `menu.bat`（首次运行会自动从 `.env.example_windows` 创建 `.env`）。还没有模型文件？按 **4** —— 它会
    询问模型文件放哪里（默认值取自 `.env`），并实测时延，在 Hugging Face / ModelScope 里替你选源下载。
    已有模型文件？按 **4** 指向该目录即可，选择会写回 `.env`，**1** 就能找到它。
