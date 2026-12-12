@@ -66,6 +66,12 @@ foreach ($name in @('config.ps1', 'prepare.ps1', 'winproc.ps1', 'banner.ps1', 'd
                     'package-release.ps1', 'apply-windows-patches.ps1')) {
   $entries += @{ From = (Join-Path $Root "scripts\$name"); To = "scripts\$name" }
 }
+# The README benchmark tables link the SparkDash panels; ship them so the links resolve offline.
+foreach ($mode in @('mtp', 'dflash2')) {
+  foreach ($panel in @('prose', 'code', 'prefill', 'quality', 'tool_eval_bench')) {
+    $entries += @{ From = (Join-Path $Root "results\$mode\$panel.png"); To = "results\$mode\$panel.png" }
+  }
+}
 $entries += @{ From = $engine; To = 'TensorFold\dist\native\bin\tensorfold-native.exe' }
 foreach ($name in @('turbojpeg.dll', 'webpdecoder.dll', 'tfgrammar.dll', 'vision-libs.lock.json')) {
   $entries += @{ From = (Join-Path $Root "third_party\optional-libs\$name"); To = "third_party\optional-libs\$name" }
